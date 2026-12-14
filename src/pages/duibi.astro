@@ -1,0 +1,204 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { BRANDS } from '@/data/brands';
+
+const monthlyPlans = BRANDS.flatMap((b) =>
+  b.plans.filter((p) => p.cycle === 'monthly').map((p) => ({ brand: b, plan: p }))
+);
+
+const yearlyPlans = BRANDS.flatMap((b) =>
+  b.plans.filter((p) => p.cycle === 'yearly').map((p) => ({ brand: b, plan: p }))
+);
+
+const onetimePlans = BRANDS.flatMap((b) =>
+  b.plans.filter((p) => p.cycle === 'onetime').map((p) => ({ brand: b, plan: p }))
+);
+
+const customPlans = BRANDS.flatMap((b) =>
+  b.plans.filter((p) => p.cycle === 'custom').map((p) => ({ brand: b, plan: p }))
+);
+---
+
+<BaseLayout
+  title="机场套餐价格对比账本（月付 / 年付 / 一次性不限时）— 魔法梯子"
+  description="严格按月付、年付、一次性不限时与定制周期分开对比 30 家机场真实套餐价格、流量额度与优惠码，不混算不同周期。"
+>
+  <section class="page-hero" data-pagefind-body>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a> / <span>套餐对比</span>
+      </nav>
+      <h1>固定周期套餐对比账本</h1>
+      <p class="page-lead">
+        为避免不同计费周期混淆，本站将<strong>月付、年付、一次性不限时、定制IP</strong>严格分表呈现，所有金额与流量均保留原始口径与适用条件。
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">一、月付套餐全量对比</h2>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>排名 / 品牌</th>
+              <th>套餐名称</th>
+              <th>原价</th>
+              <th>优惠后参考价</th>
+              <th>月度流量</th>
+              <th>优惠码</th>
+              <th>入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {monthlyPlans.map(({ brand, plan }) => (
+              <tr>
+                <td><strong>#{brand.rank} {brand.name}</strong></td>
+                <td>{plan.name}</td>
+                <td>¥{plan.price}/月</td>
+                <td>{plan.discountPrice ? `¥${plan.discountPrice}/月` : '—'}</td>
+                <td>{plan.traffic}</td>
+                <td>{brand.promoCode ? <code>{brand.promoCode}</code> : '暂无'}</td>
+                <td><a href={`/jichang/${brand.slug}/`} class="table-link">品牌页</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">二、年付套餐对比（含月均折算）</h2>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>品牌</th>
+              <th>套餐名称</th>
+              <th>年付实际金额</th>
+              <th>月度流量与月均参考</th>
+              <th>优惠码</th>
+              <th>入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {yearlyPlans.map(({ brand, plan }) => (
+              <tr>
+                <td><strong>{brand.name}</strong></td>
+                <td>{plan.name}</td>
+                <td>¥{plan.price}/年</td>
+                <td>{plan.traffic}</td>
+                <td>{brand.promoCode ? <code>{brand.promoCode}</code> : '暂无'}</td>
+                <td><a href={`/jichang/${brand.slug}/`} class="table-link">品牌页</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">三、一次性不限时 / 终身流量套餐</h2>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>品牌</th>
+              <th>套餐名称</th>
+              <th>一次性金额</th>
+              <th>总流量规格</th>
+              <th>重置/使用说明</th>
+              <th>入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {onetimePlans.map(({ brand, plan }) => (
+              <tr>
+                <td><strong>{brand.name}</strong></td>
+                <td>{plan.name}</td>
+                <td>¥{plan.price}</td>
+                <td>{plan.traffic}</td>
+                <td>{plan.resetRule}</td>
+                <td><a href={`/jichang/${brand.slug}/`} class="table-link">品牌页</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {customPlans.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">四、静态住宅 IP 等定制方案</h2>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>品牌</th>
+                <th>套餐名称</th>
+                <th>页面标价</th>
+                <th>流量与重置</th>
+                <th>特别说明</th>
+                <th>入口</th>
+              </tr>
+            </thead>
+            <tbody>
+              {customPlans.map(({ brand, plan }) => (
+                <tr>
+                  <td><strong>{brand.name}</strong></td>
+                  <td>{plan.name}</td>
+                  <td>¥{plan.price}</td>
+                  <td>{plan.traffic}（{plan.resetRule}）</td>
+                  <td>{plan.note || '以结算页为准'}</td>
+                  <td><a href={`/jichang/${brand.slug}/`} class="table-link">品牌页</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .page-hero {
+    background: var(--bg-lavender-soft);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 36px 0 32px;
+  }
+  .breadcrumb {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .page-hero h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.7rem, 3vw, 2.3rem);
+    font-weight: 800;
+  }
+  .page-lead {
+    margin: 0;
+    max-width: 740px;
+    color: var(--text-secondary);
+  }
+  .table-link {
+    color: var(--brand-primary);
+    font-weight: 600;
+  }
+</style>

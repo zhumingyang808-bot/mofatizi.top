@@ -1,0 +1,312 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getBrandBySlug } from '@/data/brands';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('articles');
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const allPosts = await getCollection('articles');
+const relatedBrand = post.data.brandSlug ? getBrandBySlug(post.data.brandSlug) : undefined;
+
+const relatedPosts = allPosts.filter((p) =>
+  post.data.relatedSlugs.length > 0
+    ? post.data.relatedSlugs.includes(p.id)
+    : p.data.category === post.data.category && p.id !== post.id
+).slice(0, 4);
+
+const categoryHrefMap: Record<string, string> = {
+  pingce: '/pingce/',
+  tuijian: '/tuijian/',
+  kehuduan: '/kehuduan/',
+  zhishi: '/zhishi/',
+};
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const articleSchema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '首页', item: 'https://mofatizi.top/' },
+      { '@type': 'ListItem', position: 2, name: post.data.categoryLabel, item: `https://mofatizi.top${categoryHrefMap[post.data.category]}` },
+      { '@type': 'ListItem', position: 3, name: post.data.title, item: `https://mofatizi.top/wenzhang/${post.id}/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: post.data.title,
+    description: post.data.description,
+    datePublished: post.data.pubDate,
+    dateModified: post.data.updatedDate || post.data.pubDate,
+    inLanguage: 'zh-CN',
+    mainEntityOfPage: `https://mofatizi.top/wenzhang/${post.id}/`,
+    publisher: { '@id': 'https://mofatizi.top/#organization' },
+  },
+];
+---
+
+<BaseLayout
+  title={`${post.data.title} — 魔法梯子`}
+  description={post.data.description}
+  schemaJson={articleSchema}
+>
+  <article class="article-shell">
+    <header class="article-header">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="面包屑">
+          <a href="/">首页</a> / <a href={categoryHrefMap[post.data.category]}>{post.data.categoryLabel}</a> / <span>正文</span>
+        </nav>
+        <div class="meta-badges">
+          <span class="badge">{post.data.categoryLabel}</span>
+          <span class="meta-text">发布：{post.data.pubDate}</span>
+          {post.data.updatedDate && <span class="meta-text">复核：{post.data.updatedDate}</span>}
+          <span class="meta-text">阅读约 {post.data.readingTime}</span>
+        </div>
+        <h1>{post.data.title}</h1>
+        <p class="article-desc">{post.data.description}</p>
+      </div>
+    </header>
+
+    <div class="container article-layout">
+      <div class="article-main">
+        {post.data.summaryPoints.length > 0 && (
+          <section class="summary-box" aria-label="核心结论速览">
+            <h2>核心结论速览</h2>
+            <ul>
+              {post.data.summaryPoints.map((pt) => <li>{pt}</li>)}
+            </ul>
+          </section>
+        )}
+
+        {tocHeadings.length > 0 && (
+          <details class="mobile-toc">
+            <summary>文章目录（点击展开）</summary>
+            <ul>
+              {tocHeadings.map((h) => (
+                <li class:list={[`toc-d${h.depth}`]}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
+        <div class="prose" data-pagefind-body>
+          <Content />
+        </div>
+
+        {relatedBrand && (
+          <aside class="card brand-cta-inline">
+            <div>
+              <span class="badge">关联品牌入口</span>
+              <h3>{relatedBrand.name}</h3>
+              <p>入门价格：{relatedBrand.entryPriceLabel}{relatedBrand.promoCode ? ` · 优惠码：${relatedBrand.promoCode}` : ''}</p>
+            </div>
+            <div class="inline-actions">
+              <a href={`/jichang/${relatedBrand.slug}/`} class="btn btn-secondary btn-sm">查看套餐详情</a>
+              <a href={relatedBrand.url} target="_blank" rel="sponsored noopener noreferrer" class="btn btn-primary btn-sm">官网直达 ↗</a>
+            </div>
+          </aside>
+        )}
+
+        {relatedPosts.length > 0 && (
+          <section class="related-section">
+            <h2>延伸阅读</h2>
+            <div class="related-grid">
+              {relatedPosts.map((rp) => (
+                <a href={`/wenzhang/${rp.id}/`} class="card related-card">
+                  <span class="badge">{rp.data.categoryLabel}</span>
+                  <h3>{rp.data.title}</h3>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+
+      <aside class="article-sidebar">
+        {tocHeadings.length > 0 && (
+          <div class="card toc-card">
+            <h3>本文目录</h3>
+            <nav aria-label="文章目录">
+              <ul>
+                {tocHeadings.map((h) => (
+                  <li class:list={[`toc-d${h.depth}`]}>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+        )}
+      </aside>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .article-header {
+    background: var(--bg-lavender-soft);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 34px 0 30px;
+  }
+  .breadcrumb {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+  .meta-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .meta-text {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+  .article-header h1 {
+    margin: 0 0 12px;
+    font-size: clamp(1.6rem, 3vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.3;
+    max-width: 860px;
+  }
+  .article-desc {
+    margin: 0;
+    max-width: 780px;
+    color: var(--text-secondary);
+  }
+  .article-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 36px;
+    padding-top: 34px;
+    align-items: start;
+  }
+  .summary-box {
+    background: var(--bg-lavender-soft);
+    border: 1px solid var(--brand-border);
+    border-radius: var(--radius-md);
+    padding: 20px 22px;
+    margin-bottom: 24px;
+  }
+  .summary-box h2 {
+    margin: 0 0 10px;
+    font-size: 1.05rem;
+    color: var(--brand-primary);
+  }
+  .summary-box ul {
+    margin: 0;
+    padding-left: 1.2em;
+  }
+  .mobile-toc {
+    display: none;
+    margin-bottom: 22px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px 16px;
+    background: #fff;
+  }
+  .mobile-toc summary {
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mobile-toc ul,
+  .toc-card ul {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .toc-d3 {
+    padding-left: 14px;
+    font-size: 0.86rem;
+  }
+  .toc-card {
+    position: sticky;
+    top: calc(var(--header-height) + 20px);
+    padding: 18px;
+  }
+  .toc-card h3 {
+    margin: 0 0 10px;
+    font-size: 0.96rem;
+  }
+  .toc-card a {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+  .toc-card a:hover {
+    color: var(--brand-primary);
+  }
+  .brand-cta-inline {
+    margin-top: 32px;
+    padding: 20px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand-cta-inline h3 {
+    margin: 8px 0 4px;
+  }
+  .brand-cta-inline p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+  .inline-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .related-section {
+    margin-top: 40px;
+  }
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .related-card {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .related-card h3 {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.45;
+  }
+  @media (max-width: 960px) {
+    .article-layout {
+      grid-template-columns: 1fr;
+    }
+    .article-sidebar {
+      display: none;
+    }
+    .mobile-toc {
+      display: block;
+    }
+  }
+  @media (max-width: 640px) {
+    .related-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

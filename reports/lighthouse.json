@@ -1,0 +1,37 @@
+[
+  {
+    "url": "/",
+    "performance": 93,
+    "accessibility": 96,
+    "bestPractices": 100,
+    "seo": 100
+  },
+  {
+    "url": "/tuijian/",
+    "performance": 94,
+    "accessibility": 95,
+    "bestPractices": 100,
+    "seo": 100
+  },
+  {
+    "url": "/wenzhang/kuaili-review/",
+    "performance": 94,
+    "accessibility": 96,
+    "bestPractices": 100,
+    "seo": 100
+  },
+  {
+    "url": "/kehuduan/",
+    "performance": 98,
+    "accessibility": 95,
+    "bestPractices": 100,
+    "seo": 100
+  },
+  {
+    "url": "/gongju/feiyong/",
+    "performance": 98,
+    "accessibility": 96,
+    "bestPractices": 100,
+    "seo": 100
+  }
+]

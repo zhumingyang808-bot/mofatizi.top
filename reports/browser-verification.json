@@ -1,0 +1,169 @@
+{
+  "baseUrl": "http://127.0.0.1:55086",
+  "viewports": [
+    {
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "brokenImgs": 0
+    },
+    {
+      "width": 360,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflow": false,
+      "brokenImgs": 0
+    },
+    {
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "brokenImgs": 0
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "brokenImgs": 0
+    },
+    {
+      "width": 414,
+      "scrollWidth": 414,
+      "innerWidth": 414,
+      "overflow": false,
+      "brokenImgs": 0
+    },
+    {
+      "width": 430,
+      "scrollWidth": 430,
+      "innerWidth": 430,
+      "overflow": false,
+      "brokenImgs": 0
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "brokenImgs": 0
+    },
+    {
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "brokenImgs": 0
+    },
+    {
+      "width": 1280,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false,
+      "brokenImgs": 0
+    },
+    {
+      "width": 1366,
+      "scrollWidth": 1366,
+      "innerWidth": 1366,
+      "overflow": false,
+      "brokenImgs": 0
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "brokenImgs": 0
+    },
+    {
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "brokenImgs": 0
+    }
+  ],
+  "interactions": {
+    "desktopDropdownVisible": true,
+    "promoCopyText": "复制",
+    "feeCalcYearly": "¥7.42 / 月",
+    "trafficCalc4k": "376 – 563 GB",
+    "compareSelectedCount": "4",
+    "mobileDrawerVisible": true,
+    "status404": 404
+  },
+  "pagefindQueries": [
+    {
+      "query": "梯子推荐",
+      "status": "共找到 13 条相关结果：",
+      "firstTitle": "2026 梯子推荐与全量机场名录"
+    },
+    {
+      "query": "机场推荐",
+      "status": "共找到 29 条相关结果：",
+      "firstTitle": "2026 梯子推荐与全量机场名录"
+    },
+    {
+      "query": "快狸",
+      "status": "共找到 48 条相关结果：",
+      "firstTitle": "快狸机场深度评测：8 款套餐体系、IEPL/IPLC 专线与 kl888 优惠实测分析"
+    },
+    {
+      "query": "极连云",
+      "status": "共找到 28 条相关结果：",
+      "firstTitle": "极连云机场评测：100GB 月付入门与 600GB 不限时套餐怎么选"
+    },
+    {
+      "query": "光年梯",
+      "status": "共找到 26 条相关结果：",
+      "firstTitle": "光年梯机场评测：89 元轻量年付与 18 元月付性价比对比"
+    },
+    {
+      "query": "暮光加速",
+      "status": "共找到 4 条相关结果：",
+      "firstTitle": "暮光加速评测：20 元基础月付方案与日常稳定连接适用人群分析"
+    },
+    {
+      "query": "Clash",
+      "status": "共找到 43 条相关结果：",
+      "firstTitle": "Android 安卓科学上网教程：FlClash 与 Clash Meta 安装配置全流程"
+    },
+    {
+      "query": "ChatGPT",
+      "status": "共找到 35 条相关结果：",
+      "firstTitle": "ChatGPT 网络使用条件与常见连接问题全解：地区、IP 纯净度与客户端分流"
+    },
+    {
+      "query": "月付",
+      "status": "共找到 67 条相关结果：",
+      "firstTitle": "月付和年付怎么选？从跑路风险、折算单价到流量浪费的完整账本"
+    },
+    {
+      "query": "不限时",
+      "status": "共找到 42 条相关结果：",
+      "firstTitle": "U1S1 机场评测：168 元一次性 288GB 不限时流量包适合谁"
+    },
+    {
+      "query": "节点超时",
+      "status": "共找到 36 条相关结果：",
+      "firstTitle": "订阅更新返回 403 或超时怎么办？从 User-Agent 到本地代理冲突的排查步骤"
+    },
+    {
+      "query": "流量",
+      "status": "共找到 82 条相关结果：",
+      "firstTitle": "流量倍率 1x、2x、0.5x 是什么意思？小心高倍率节点悄悄吃光套餐流量"
+    },
+    {
+      "query": "不存在的随机测试词xyz999",
+      "status": "未找到与“不存在的随机测试词xyz999”相关的结果，可尝试更换关键词。",
+      "firstTitle": null
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "failedRequests": []
+}

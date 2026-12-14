@@ -1,0 +1,98 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="实用工具中心 — 费用计算器、流量估算器与品牌参数对比 | 魔法梯子"
+  description="提供三大本地实时计算工具：机场套餐费用计算器、日常流量需求估算器与 30 家品牌多维参数对比工具。"
+>
+  <section class="page-hero" data-pagefind-body>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a> / <span>实用工具</span>
+      </nav>
+      <h1>魔法梯子实用工具中心</h1>
+      <p class="page-lead">
+        所有工具均在本地浏览器实时计算，不收集个人账号信息，不使用虚构评分或改变固定品牌排序，帮助您算清每一笔真实订阅账本。
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container tools-grid">
+      <a href="/gongju/feiyong/" class="card tool-card">
+        <span class="badge">工具 01</span>
+        <h2>套餐费用计算器</h2>
+        <p>对比月付、年付与一次性不限时套餐的真实月均花费、多周期总成本以及每 100GB 参考单价。</p>
+        <span class="tool-link">打开计算器 →</span>
+      </a>
+
+      <a href="/gongju/liuliang/" class="card tool-card">
+        <span class="badge">工具 02</span>
+        <h2>流量需求估算器</h2>
+        <p>按每日网页浏览、标清/高清/4K 视频、文件下载与视频会议时长，输出月度流量估算区间与计算原理。</p>
+        <span class="tool-link">开始估算流量 →</span>
+      </a>
+
+      <a href="/gongju/duibi/" class="card tool-card">
+        <span class="badge">工具 03</span>
+        <h2>品牌参数对比工具</h2>
+        <p>主动选择 2–4 家收录机场，横向对照入门价格、付费周期、流量额度、线路架构、设备限制与优惠码。</p>
+        <span class="tool-link">进入多品牌对比 →</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    background: var(--bg-lavender-soft);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 36px 0 32px;
+  }
+  .breadcrumb {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .page-hero h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.7rem, 3vw, 2.3rem);
+    font-weight: 800;
+  }
+  .page-lead {
+    margin: 0;
+    max-width: 720px;
+    color: var(--text-secondary);
+  }
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+  .tool-card {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .tool-card h2 {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+  .tool-card p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+  }
+  .tool-link {
+    margin-top: auto;
+    font-weight: 700;
+    color: var(--brand-primary);
+  }
+  @media (max-width: 860px) {
+    .tools-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

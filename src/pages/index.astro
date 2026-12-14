@@ -1,0 +1,1253 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BrandCard from '@/components/BrandCard.astro';
+import { BRANDS, getTopSixBrands } from '@/data/brands';
+import heroCubeImg from '@/assets/hero-cube.jpg';
+
+const topSix = getTopSixBrands();
+const focusBrand = topSix[0];
+const otherBrands = BRANDS.filter((b) => !b.isTopSix);
+const allArticles = await getCollection('articles');
+
+const pingceArticles = allArticles.filter((a) => a.data.category === 'pingce');
+const pingceCount = pingceArticles.length;
+const toolsCount = 3;
+
+const monthlyComparison = BRANDS.filter((b) =>
+  b.plans.some((p) => p.cycle === 'monthly')
+).slice(0, 6);
+
+const yearlyOrOnetime = BRANDS.filter((b) =>
+  b.plans.some((p) => p.cycle === 'yearly' || p.cycle === 'onetime')
+).slice(0, 6);
+
+const clientGuides = allArticles.filter((a) => a.data.category === 'kehuduan').slice(0, 4);
+const knowledgeGuides = allArticles
+  .filter((a) => a.data.category === 'zhishi' && !['ai-risk-control-region-fix', 'streaming-dns-leak-check', 'chatgpt-network-connection-guide', 'gemini-vs-claude-network-environment', 'netflix-resolution-bandwidth-requirements', 'youtube-4k-traffic-consumption'].includes(a.id))
+  .slice(0, 4);
+const aiStreamingGuides = allArticles
+  .filter((a) => ['streaming-and-ai-routing', 'chatgpt-network-connection-guide', 'gemini-vs-claude-network-environment', 'netflix-resolution-bandwidth-requirements'].includes(a.id))
+  .slice(0, 4);
+const troubleshootGuides = allArticles
+  .filter((a) => ['subscription-403-timeout-fix', 'peak-hour-slowdown-checklist', 'client-update-config-changed-fix', 'subscription-link-leaked-recovery'].includes(a.id))
+  .slice(0, 4);
+
+const latestArticles = allArticles.slice(0, 6);
+
+const homeFaqs = [
+  {
+    q: '2026–2027 新手第一次买梯子，月付和年付怎么选？',
+    a: '首次使用建议先买 ¥15–¥22 的入门月付，在自家宽带晚高峰（20:00–23:00）连续体验 1–2 周。确认连通稳定且月用量在 50GB–66GB 以内，再考虑百元级轻量年付（如光年梯 ¥89/年或快狸森狸 ¥120/年）。',
+  },
+  {
+    q: '每天用 ChatGPT、Claude 和看 1080P 视频需要多少流量？',
+    a: '纯网页检索与 AI 对话每月通常不到 15GB；每天观看 1.5 小时 1080P 视频约消耗 80GB/月，综合建议选择 100GB–150GB 档位。若经常看 4K 视频或家庭共享，建议选 300GB 以上套餐。',
+  },
+  {
+    q: '为什么客户端延迟显示很低，但打开 AI 工具还是报错？',
+    a: 'OpenAI 与 Anthropic 不支持香港节点，而客户端自动测速往往优先选中延迟最低的香港节点。在规则分流中将 AI 域名固定指向新加坡、日本或美国节点即可解决。',
+  },
+  {
+    q: 'Windows、macOS、iOS 和 Android 推荐用哪款客户端？',
+    a: '桌面端推荐开源的 Clash Verge Rev 或 FlClash；Android 推荐 FlClash 或 Clash Meta；iOS 推荐外区 App Store 正版 Shadowrocket（小火箭）或免费开源的 sing-box (SFI)。',
+  },
+];
+
+const homeSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: '2026 热门翻墙机场推荐榜单',
+    itemListElement: topSix.map((b, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: b.name,
+      url: `https://mofatizi.top/jichang/${b.slug}/`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: homeFaqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="2026–2027翻墙梯子推荐｜机场推荐、VPN评测与套餐对比 - 魔法梯子"
+  description="魔法梯子提供2026机场推荐与2027梯子选购指南，整理热门翻墙机场、VPN、套餐价格、节点线路与客户端使用条件，涵盖品牌评测、机场对比、Clash教程及常见网络问题。"
+  canonicalPath="/"
+  schemaJson={homeSchemas}
+>
+  <!-- 02 首屏 Hero -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <div class="hero-eyebrow">
+          <span class="eyebrow-line" aria-hidden="true"></span>
+          <span>2026 年度指南 · 2027 选购前瞻</span>
+        </div>
+
+        <h1 class="hero-title">
+          <span class="h1-line1"><span class="nowrap-year">2026–2027</span> 翻墙梯子推荐</span>
+          <span class="h1-line2">热门机场与VPN评测</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          精选热门翻墙机场与梯子服务，从套餐价格、节点线路、流量额度到多设备支持，帮你对比不同选择，找到适合自己的网络方案。
+        </p>
+
+        <div class="hero-actions">
+          <a href="/tuijian/" class="btn btn-primary hero-btn">
+            查看梯子推荐 <span aria-hidden="true">→</span>
+          </a>
+          <a href="/duibi/" class="btn btn-secondary hero-btn">
+            机场套餐对比 <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <div class="hero-stats" aria-label="站点收录概况">
+          <span><strong>{BRANDS.length}</strong> 家机场档案</span>
+          <span class="stat-sep" aria-hidden="true"></span>
+          <span><strong>{pingceCount}</strong> 篇品牌评测</span>
+          <span class="stat-sep" aria-hidden="true"></span>
+          <span><strong>{toolsCount}</strong> 款实用工具</span>
+        </div>
+      </div>
+
+      <div class="hero-visual" id="hero-visual">
+        <div class="cube-ambient" aria-hidden="true"></div>
+        <div class="cube-float-wrap" id="cube-parallax">
+          <Image
+            src={heroCubeImg}
+            alt="魔法梯子 3D 水晶玻璃魔方与星轨主视觉"
+            class="hero-image"
+            width={680}
+            height={500}
+            format="webp"
+            quality={85}
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+        <div class="cube-ground-shadow" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 本期重点推荐（第一重点品牌） -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">本期重点推荐</h2>
+        <a href="/wenzhang/kuaili-review/" class="section-more">完整 8 款套餐拆解 →</a>
+      </div>
+
+      <article class="focus-brand-card">
+        <div class="focus-deco-glass" aria-hidden="true"></div>
+        <div class="focus-left">
+          <div class="focus-brand-head">
+            <div class="focus-logo-mark" aria-hidden="true">狸</div>
+            <div>
+              <span class="badge">推荐第 #1 位 · {focusBrand.founded} 年开业</span>
+              <h3 class="focus-brand-name">{focusBrand.name}</h3>
+            </div>
+          </div>
+          <p class="focus-brand-desc">{focusBrand.tagline}</p>
+        </div>
+
+        <div class="focus-middle">
+          <div class="focus-specs">
+            <div class="spec-item">
+              <span class="spec-label">核心套餐参考</span>
+              <strong>¥15/月（月狸 66GB） · ¥22/月（小狸 150GB） · ¥120/年（森狸）</strong>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">主要特点</span>
+              <span>IEPL/IPLC 专线 · 60+ 节点 · 全节点 1x 倍率 · 不限同时在线设备</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">适用人群</span>
+              <span>多设备办公、流媒体与 AI 工具用户；另有狸王不限时备用及美国静态家宽定制</span>
+            </div>
+          </div>
+          {focusBrand.promoCode && (
+            <div class="focus-promo-row">
+              <span>专属优惠码（8 折参考）：<code class="promo-code">{focusBrand.promoCode}</code></span>
+              <button type="button" class="copy-promo-btn" data-copy={focusBrand.promoCode}>复制优惠码</button>
+            </div>
+          )}
+        </div>
+
+        <div class="focus-actions">
+          <a href={`/wenzhang/${focusBrand.hasReviewSlug}/`} class="btn btn-secondary">查看深度评测</a>
+          <a href={focusBrand.url} target="_blank" rel="sponsored noopener noreferrer" class="btn btn-primary">前往官网 ↗</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 04 2026热门翻墙机场推荐（前六品牌） -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">2026热门翻墙机场推荐</h2>
+          <p class="section-subtitle">对比热门机场的套餐价格、流量额度、节点线路与设备使用条件（明确区分月付、年付折算与一次性流量包）。</p>
+        </div>
+        <a href="/tuijian/" class="section-more">全部 30 家名录 →</a>
+      </div>
+
+      <div class="brand-grid">
+        {topSix.map((brand) => (
+          <BrandCard brand={brand} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 本期精选文章 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">本期精选</h2>
+        <a href="/tuijian/" class="section-more">全部专题文章 ↗</a>
+      </div>
+
+      <div class="featured-grid">
+        <a href="/wenzhang/monthly-vs-yearly/" class="card featured-card">
+          <div class="featured-icon-box" aria-hidden="true">
+            <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+              <rect width="64" height="64" rx="14" fill="url(#feat-bg-1)" />
+              <path d="M16 37L32 29L48 37L32 45L16 37Z" fill="#a78bfa" fill-opacity="0.45" stroke="#8b5cf6" stroke-width="1.2" />
+              <path d="M16 31L32 23L48 31L32 39L16 31Z" fill="#c4b5fd" fill-opacity="0.65" stroke="#7c3aed" stroke-width="1.2" />
+              <path d="M16 25L32 17L48 25L32 33L16 25Z" fill="#ede9fe" fill-opacity="0.92" stroke="#6d18f0" stroke-width="1.4" />
+              <defs>
+                <linearGradient id="feat-bg-1" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#f3eeff" />
+                  <stop offset="100%" stop-color="#e5dbff" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="featured-info">
+            <h3>月付和年付怎么选？</h3>
+            <p>算清折算单价、跑路风险与实际流量损耗</p>
+          </div>
+        </a>
+
+        <a href="/wenzhang/how-to-read-routes/" class="card featured-card">
+          <div class="featured-icon-box" aria-hidden="true">
+            <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+              <rect width="64" height="64" rx="14" fill="url(#feat-bg-2)" />
+              <ellipse cx="32" cy="32" rx="16" ry="15" stroke="url(#torus-grad)" stroke-width="7" />
+              <ellipse cx="32" cy="30" rx="16" ry="15" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.5" />
+              <defs>
+                <linearGradient id="feat-bg-2" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#f3eeff" />
+                  <stop offset="100%" stop-color="#e5dbff" />
+                </linearGradient>
+                <linearGradient id="torus-grad" x1="16" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#a78bfa" />
+                  <stop offset="50%" stop-color="#7028ed" />
+                  <stop offset="100%" stop-color="#c4b5fd" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="featured-info">
+            <h3>如何看懂线路类型？</h3>
+            <p>直连、中转、CN2 GIA 与 IEPL/IPLC 专线对比</p>
+          </div>
+        </a>
+
+        <a href="/wenzhang/beginner-client-guide/" class="card featured-card">
+          <div class="featured-icon-box" aria-hidden="true">
+            <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+              <rect width="64" height="64" rx="14" fill="url(#feat-bg-3)" />
+              <rect x="16" y="17" width="32" height="21" rx="3" fill="#ffffff" stroke="#7028ed" stroke-width="1.4" />
+              <rect x="19" y="20" width="26" height="15" rx="1.5" fill="url(#laptop-grad)" />
+              <path d="M12 40h40l-3 5H15l-3-5Z" fill="#dfd6ff" stroke="#8b5cf6" stroke-width="1.2" />
+              <defs>
+                <linearGradient id="feat-bg-3" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#f3eeff" />
+                  <stop offset="100%" stop-color="#e5dbff" />
+                </linearGradient>
+                <linearGradient id="laptop-grad" x1="19" y1="20" x2="45" y2="35" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#c4b5fd" />
+                  <stop offset="100%" stop-color="#6d18f0" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="featured-info">
+            <h3>新手客户端指南</h3>
+            <p>Windows、macOS、iOS 与 Android 第一款软件选择</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 机场套餐价格对比 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">机场套餐价格对比</h2>
+        <a href="/duibi/" class="section-more">完整多周期账本 →</a>
+      </div>
+
+      <div class="compare-dual">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>品牌（月付入门）</th>
+                <th>月付价格</th>
+                <th>月度流量</th>
+                <th>优惠码</th>
+                <th>档案</th>
+              </tr>
+            </thead>
+            <tbody>
+              {monthlyComparison.map((brand) => {
+                const firstMonthly = brand.plans.find((p) => p.cycle === 'monthly');
+                return (
+                  <tr>
+                    <td><strong>#{brand.rank} {brand.name}</strong></td>
+                    <td>¥{firstMonthly?.price}/月</td>
+                    <td>{firstMonthly?.traffic}</td>
+                    <td>{brand.promoCode ? <code>{brand.promoCode}</code> : '暂无'}</td>
+                    <td><a href={`/jichang/${brand.slug}/`} class="table-link">查看</a></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>品牌（年付 / 不限时）</th>
+                <th>周期与金额</th>
+                <th>流量规格</th>
+                <th>档案</th>
+              </tr>
+            </thead>
+            <tbody>
+              {yearlyOrOnetime.flatMap((brand) =>
+                brand.plans
+                  .filter((p) => p.cycle === 'yearly' || p.cycle === 'onetime')
+                  .slice(0, 1)
+                  .map((plan) => (
+                    <tr>
+                      <td><strong>{brand.name}</strong></td>
+                      <td>{plan.cycleLabel} · ¥{plan.price}</td>
+                      <td>{plan.traffic}</td>
+                      <td><a href={`/jichang/${brand.slug}/`} class="table-link">查看</a></td>
+                    </tr>
+                  ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 全部机场排行榜 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">全部机场排行榜（#7 – #{BRANDS.length}）</h2>
+        <a href="/tuijian/" class="section-more">查看完整 30 家对比 →</a>
+      </div>
+      <div class="directory-pills">
+        {otherBrands.map((b) => (
+          <a href={`/jichang/${b.slug}/`} class="dir-pill">
+            <span class="dir-rank">#{b.rank}</span>
+            <span class="dir-name">{b.name}</span>
+            <span class="dir-price">{b.entryPriceLabel.split('（')[0]}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 品牌深度评测 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">品牌深度评测</h2>
+        <a href="/pingce/" class="section-more">全部 {pingceCount} 篇评测 →</a>
+      </div>
+      <div class="compact-list-grid">
+        {pingceArticles.slice(0, 6).map((post) => (
+          <a href={`/wenzhang/${post.id}/`} class="card compact-article-card">
+            <h3>{post.data.title}</h3>
+            <p>{post.data.description}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 三大实用工具 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">三大实用工具</h2>
+        <a href="/gongju/" class="section-more">进入工具中心 →</a>
+      </div>
+
+      <div class="tools-v3-grid">
+        <a href="/gongju/feiyong/" class="tool-v3-card">
+          <div class="tool-v3-top">
+            <div class="tool-v3-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <rect x="4" y="3" width="16" height="18" rx="3" />
+                <path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0" />
+              </svg>
+            </div>
+            <span class="tool-v3-arrow" aria-hidden="true">↗</span>
+          </div>
+          <h3>套餐费用计算器</h3>
+          <p>对比不同计费周期的实际成本。</p>
+        </a>
+
+        <a href="/gongju/liuliang/" class="tool-v3-card">
+          <div class="tool-v3-top">
+            <div class="tool-v3-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <path d="M4 18V9m6 9V5m6 13v-6m4 6H2" />
+              </svg>
+            </div>
+            <span class="tool-v3-arrow" aria-hidden="true">↗</span>
+          </div>
+          <h3>流量需求估算器</h3>
+          <p>估算日常浏览、视频与会议的流量需求。</p>
+        </a>
+
+        <a href="/gongju/duibi/" class="tool-v3-card">
+          <div class="tool-v3-top">
+            <div class="tool-v3-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <rect x="3" y="4" width="7" height="16" rx="2" />
+                <rect x="14" y="4" width="7" height="16" rx="2" />
+              </svg>
+            </div>
+            <span class="tool-v3-arrow" aria-hidden="true">↗</span>
+          </div>
+          <h3>机场参数对比</h3>
+          <p>同时比较 2–4 家机场的套餐与使用条件。</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10-13 客户端教程 / 网络知识 / AI与流媒体 / 故障排查 -->
+  <section class="section">
+    <div class="container">
+      <div class="topic-four-grid">
+        <div class="card topic-col">
+          <div class="topic-col-head">
+            <h2>客户端教程</h2>
+            <a href="/kehuduan/">全部 →</a>
+          </div>
+          <ul>
+            {clientGuides.map((p) => (
+              <li><a href={`/wenzhang/${p.id}/`}>{p.data.title}</a></li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="card topic-col">
+          <div class="topic-col-head">
+            <h2>网络知识</h2>
+            <a href="/zhishi/">全部 →</a>
+          </div>
+          <ul>
+            {knowledgeGuides.map((p) => (
+              <li><a href={`/wenzhang/${p.id}/`}>{p.data.title}</a></li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="card topic-col">
+          <div class="topic-col-head">
+            <h2>AI 与流媒体</h2>
+            <a href="/zhishi/">专题 →</a>
+          </div>
+          <ul>
+            {aiStreamingGuides.map((p) => (
+              <li><a href={`/wenzhang/${p.id}/`}>{p.data.title}</a></li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="card topic-col">
+          <div class="topic-col-head">
+            <h2>故障排查</h2>
+            <a href="/zhishi/">排查 →</a>
+          </div>
+          <ul>
+            {troubleshootGuides.map((p) => (
+              <li><a href={`/wenzhang/${p.id}/`}>{p.data.title}</a></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14 2027 梯子选购前瞻 -->
+  <section class="section">
+    <div class="container">
+      <div class="outlook-banner">
+        <div>
+          <span class="badge">2027 跨年选购前瞻</span>
+          <h2>2027 梯子选购前瞻与防踩坑清单</h2>
+          <p>立足 2026 年底实测基线，面向 2027 跨年续费周期整理协议演进（VLESS / sing-box）、专线成本判断与主备双线容灾建议（不虚构尚未发生的 2027 年测速或价格）。</p>
+        </div>
+        <div class="outlook-actions">
+          <a href="/wenzhang/airport-buying-guide-2026/" class="btn btn-primary">阅读选购硬标准 →</a>
+          <a href="/wenzhang/monthly-vs-yearly/" class="btn btn-secondary">跨期费用账本</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15 常见问题（FAQ） -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">常见问题</h2>
+        <a href="/search/" class="section-more">站内检索更多解答 →</a>
+      </div>
+      <div class="faq-grid">
+        {homeFaqs.map((item) => (
+          <details class="card faq-item">
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 16 最新文章 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">最新文章</h2>
+        <a href="/zhishi/" class="section-more">浏览全部文章 →</a>
+      </div>
+      <div class="latest-strip">
+        {latestArticles.map((post) => (
+          <a href={`/wenzhang/${post.id}/`} class="latest-link">
+            <span class="badge badge-neutral">{post.data.categoryLabel}</span>
+            <span class="latest-title">{post.data.title}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  // Promo code copy button
+  document.querySelectorAll('.copy-promo-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const code = btn.getAttribute('data-copy');
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code);
+        btn.textContent = '已复制';
+        setTimeout(() => (btn.textContent = '复制优惠码'), 1800);
+      } catch {
+        btn.textContent = code;
+      }
+    });
+  });
+
+  // Subtle mouse parallax on cube visual (respecting reduced-motion)
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const heroVisual = document.getElementById('hero-visual');
+  const parallaxEl = document.getElementById('cube-parallax');
+  if (!reduceMotion && heroVisual && parallaxEl) {
+    heroVisual.addEventListener('mousemove', (e) => {
+      const rect = heroVisual.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width - 0.5) * 10;
+      const y = ((e.clientY - rect.top) / rect.height - 0.5) * 10;
+      parallaxEl.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    });
+    heroVisual.addEventListener('mouseleave', () => {
+      parallaxEl.style.transform = 'translate3d(0, 0, 0)';
+    });
+  }
+</script>
+
+<style>
+  .hero {
+    background: var(--bg-hero);
+    padding: 36px 0 42px;
+    border-bottom: 1px solid var(--border-subtle);
+    overflow: hidden;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 48% 52%;
+    align-items: center;
+    gap: 24px;
+    min-height: 500px;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--brand-primary);
+    margin-bottom: 14px;
+  }
+
+  .eyebrow-line {
+    width: 28px;
+    height: 2px;
+    background: var(--brand-primary);
+    border-radius: 2px;
+  }
+
+  .hero-title {
+    margin: 0;
+    font-size: clamp(28px, 3.1vw, 45px);
+    font-weight: 900;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+  }
+
+  .h1-line1 {
+    display: block;
+    color: #171723;
+    white-space: nowrap;
+  }
+
+  .h1-line2 {
+    display: block;
+    background: linear-gradient(120deg, #7028ed 0%, #8b46ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: #7028ed;
+  }
+
+  .nowrap-year {
+    white-space: nowrap;
+  }
+
+  .hero-subtitle {
+    margin: 16px 0 24px;
+    font-size: 18px;
+    line-height: 1.65;
+    color: var(--text-secondary);
+    max-width: 520px;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .hero-btn {
+    min-height: 54px;
+    padding: 14px 26px;
+    font-size: 1rem;
+  }
+
+  .hero-stats {
+    margin-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  .hero-stats strong {
+    color: #7028ed;
+    font-weight: 800;
+  }
+
+  .stat-sep {
+    width: 1px;
+    height: 14px;
+    background: #d5cee8;
+  }
+
+  .hero-visual {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cube-ambient {
+    position: absolute;
+    width: 82%;
+    height: 82%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.22) 0%, rgba(167, 139, 250, 0.06) 58%, transparent 75%);
+    filter: blur(18px);
+    pointer-events: none;
+  }
+
+  .cube-float-wrap {
+    position: relative;
+    z-index: 2;
+    transition: transform 0.25s ease-out;
+    animation: cubeFloat 8s ease-in-out infinite;
+  }
+
+  .hero-image {
+    width: 100%;
+    max-width: 600px;
+    border-radius: 0;
+    box-shadow: none;
+    mix-blend-mode: multiply;
+    -webkit-mask-image: radial-gradient(closest-side at 50% 50%, #000 58%, transparent 96%);
+    mask-image: radial-gradient(closest-side at 50% 50%, #000 58%, transparent 96%);
+  }
+
+  .cube-ground-shadow {
+    width: 56%;
+    height: 22px;
+    margin-top: -12px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(109, 24, 240, 0.18) 0%, transparent 72%);
+    filter: blur(6px);
+  }
+
+  @keyframes cubeFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  /* 03 Focus brand card */
+  .focus-brand-card {
+    position: relative;
+    background: #faf7ff;
+    border: 1px solid #e5dcf8;
+    border-radius: 20px;
+    padding: 24px 26px;
+    box-shadow: 0 6px 22px rgba(80, 35, 165, 0.05);
+    display: grid;
+    grid-template-columns: 1fr 1.35fr auto;
+    gap: 24px;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .focus-deco-glass {
+    position: absolute;
+    right: -30px;
+    top: -30px;
+    width: 140px;
+    height: 140px;
+    border-radius: 28px;
+    transform: rotate(22deg);
+    background: linear-gradient(135deg, rgba(167, 139, 250, 0.14), rgba(255, 255, 255, 0.04));
+    border: 1px solid rgba(167, 139, 250, 0.2);
+    pointer-events: none;
+  }
+
+  .focus-brand-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .focus-logo-mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #8b5cf6, #6d18f0);
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .focus-brand-name {
+    margin: 4px 0 0;
+    font-size: 1.3rem;
+    font-weight: 800;
+  }
+
+  .focus-brand-desc {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  .focus-specs {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 0.88rem;
+  }
+
+  .spec-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .spec-label {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .focus-promo-row {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.88rem;
+  }
+
+  .promo-code {
+    background: var(--brand-light);
+    color: var(--brand-primary);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+  }
+
+  .copy-promo-btn {
+    border: 1px solid var(--brand-border);
+    background: #fff;
+    color: var(--brand-primary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+
+  .focus-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .section-subtitle {
+    margin: 6px 0 0;
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+  }
+
+  .brand-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  /* 05 Featured cards */
+  .featured-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .featured-card {
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .featured-icon-box {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    box-shadow: 0 6px 16px rgba(109, 24, 240, 0.12);
+  }
+
+  .featured-info h3 {
+    margin: 0 0 4px;
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .featured-info p {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    line-height: 1.45;
+  }
+
+  /* 06 Compare dual tables */
+  .compare-dual {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 20px;
+  }
+
+  .table-link {
+    color: var(--brand-primary);
+    font-weight: 600;
+  }
+
+  /* 07 Directory pills */
+  .directory-pills {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .dir-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    background: #fff;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    font-size: 0.86rem;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .dir-pill:hover {
+    border-color: var(--brand-primary);
+    transform: translateY(-1px);
+  }
+
+  .dir-rank {
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 0.78rem;
+  }
+
+  .dir-name {
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-right: auto;
+  }
+
+  .dir-price {
+    color: var(--brand-primary);
+    font-weight: 600;
+    font-size: 0.8rem;
+  }
+
+  /* 08 Compact reviews */
+  .compact-list-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+
+  .compact-article-card {
+    padding: 18px 20px;
+  }
+
+  .compact-article-card h3 {
+    margin: 0 0 6px;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .compact-article-card p {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* 09 Redesigned Tools V3.1 */
+  .tools-v3-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .tool-v3-card {
+    background: #ffffff;
+    border: 1px solid #eceaf3;
+    border-radius: 14px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .tool-v3-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--brand-border);
+    box-shadow: var(--shadow-md);
+  }
+
+  .tool-v3-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  .tool-v3-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--bg-lavender-soft);
+    color: var(--brand-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tool-v3-arrow {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+  }
+
+  .tool-v3-card:hover .tool-v3-arrow {
+    color: var(--brand-primary);
+  }
+
+  .tool-v3-card h3 {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 800;
+  }
+
+  .tool-v3-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  /* 10-13 Topic 4-column grid */
+  .topic-four-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .topic-col {
+    padding: 20px 22px;
+  }
+
+  .topic-col-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .topic-col-head h2 {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 800;
+  }
+
+  .topic-col-head a {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--brand-primary);
+  }
+
+  .topic-col ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .topic-col li a {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  .topic-col li a:hover {
+    color: var(--brand-primary);
+  }
+
+  /* 14 Outlook banner */
+  .outlook-banner {
+    background: linear-gradient(135deg, #f6f2ff 0%, #ffffff 100%);
+    border: 1px solid var(--brand-border);
+    border-radius: 18px;
+    padding: 26px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .outlook-banner h2 {
+    margin: 8px 0 6px;
+    font-size: 1.3rem;
+  }
+
+  .outlook-banner p {
+    margin: 0;
+    max-width: 680px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  .outlook-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* 15 FAQ */
+  .faq-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .faq-item {
+    padding: 16px 20px;
+  }
+
+  .faq-item summary {
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.96rem;
+  }
+
+  .faq-item p {
+    margin: 10px 0 0;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+
+  /* 16 Latest strip */
+  .latest-strip {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .latest-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: #fff;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    font-size: 0.9rem;
+  }
+
+  .latest-link:hover {
+    border-color: var(--brand-primary);
+  }
+
+  .latest-title {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  @media (max-width: 1024px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+      min-height: auto;
+    }
+    .hero-title {
+      font-size: clamp(32px, 5vw, 44px);
+    }
+    .focus-brand-card {
+      grid-template-columns: 1fr;
+    }
+    .focus-actions {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+    .compare-dual {
+      grid-template-columns: 1fr;
+    }
+    .directory-pills {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .brand-grid,
+    .featured-grid,
+    .compact-list-grid,
+    .tools-v3-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hero {
+      padding: 24px 0 28px;
+    }
+    .hero-title {
+      font-size: clamp(28px, 7.6vw, 36px);
+    }
+    .h1-line1 {
+      white-space: normal;
+    }
+    .hero-subtitle {
+      font-size: 16px;
+    }
+    .hero-btn {
+      min-height: 48px;
+      padding: 12px 20px;
+      width: 100%;
+    }
+    .brand-grid,
+    .featured-grid,
+    .compact-list-grid,
+    .tools-v3-grid,
+    .topic-four-grid,
+    .faq-grid,
+    .latest-strip,
+    .directory-pills {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cube-float-wrap {
+      animation: none !important;
+      transform: none !important;
+    }
+  }
+</style>

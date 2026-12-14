@@ -1,0 +1,155 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="站内搜索 — 魔法梯子"
+  description="搜索魔法梯子收录的 30 家机场档案、套餐价格、客户端教程与故障排查文章。"
+  noindex={true}
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a> / <span>站内搜索</span>
+      </nav>
+      <h1>站内内容搜索</h1>
+      <p class="page-lead">输入机场名称（如快狸、极连云）、客户端（如 Clash、小火箭）或报错关键词进行检索。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container search-box-wrap">
+      <div class="search-controls">
+        <label for="site-search-input" class="sr-only">搜索站内文章与机场</label>
+        <input
+          id="site-search-input"
+          type="search"
+          placeholder="例如：快狸、403、VLESS、小火箭、不限时..."
+          autocomplete="off"
+        />
+        <button type="button" id="site-search-clear" class="btn btn-secondary btn-sm">清空</button>
+      </div>
+      <div id="search-status" class="search-status">正在准备搜索索引...</div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (async function () {
+    const input = document.getElementById('site-search-input');
+    const clearBtn = document.getElementById('site-search-clear');
+    const statusEl = document.getElementById('search-status');
+    const resultsEl = document.getElementById('search-results');
+
+    let pagefind = null;
+    try {
+      pagefind = await import('/pagefind/pagefind.js');
+      await pagefind.init();
+      statusEl.textContent = '索引已就绪，请输入关键词开始搜索。';
+    } catch {
+      statusEl.textContent = '当前处于开发态或尚未生成搜索索引，请运行构建与 Pagefind 索引后使用。';
+    }
+
+    async function runSearch(q) {
+      const query = q.trim();
+      if (!query) {
+        resultsEl.innerHTML = '';
+        if (pagefind) statusEl.textContent = '请输入关键词开始搜索。';
+        return;
+      }
+      if (!pagefind) return;
+      const search = await pagefind.search(query);
+      if (search.results.length === 0) {
+        statusEl.textContent = `未找到与“${query}”相关的结果，可尝试更换关键词。`;
+        resultsEl.innerHTML = '';
+        return;
+      }
+      statusEl.textContent = `共找到 ${search.results.length} 条相关结果：`;
+      const items = await Promise.all(search.results.slice(0, 15).map((r) => r.data()));
+      resultsEl.innerHTML = items
+        .map(
+          (item) => `
+          <a href="${item.url}" class="card search-result-item">
+            <h3>${item.meta?.title || item.url}</h3>
+            <p>${item.excerpt || ''}</p>
+          </a>`
+        )
+        .join('');
+    }
+
+    input?.addEventListener('input', (e) => runSearch(e.target.value));
+    clearBtn?.addEventListener('click', () => {
+      if (input) input.value = '';
+      runSearch('');
+      input?.focus();
+    });
+  })();
+</script>
+
+<style>
+  .page-hero {
+    background: var(--bg-lavender-soft);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 34px 0 28px;
+  }
+  .breadcrumb {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .page-hero h1 {
+    margin: 0 0 8px;
+  }
+  .page-lead {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+  .search-box-wrap {
+    max-width: 820px;
+  }
+  .search-controls {
+    display: flex;
+    gap: 10px;
+  }
+  #site-search-input {
+    flex: 1;
+    min-height: 46px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--brand-border);
+    font-size: 1rem;
+    background: #fff;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+  .search-status {
+    margin: 16px 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+  .search-results {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  :global(.search-result-item) {
+    padding: 18px 20px;
+    display: block;
+  }
+  :global(.search-result-item h3) {
+    margin: 0 0 6px;
+    font-size: 1.06rem;
+    color: var(--brand-primary);
+  }
+  :global(.search-result-item p) {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+</style>

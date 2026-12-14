@@ -1,0 +1,150 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { BRANDS } from '@/data/brands';
+
+const brandPayload = BRANDS.map((b) => ({
+  slug: b.slug,
+  rank: b.rank,
+  name: b.name,
+  founded: b.founded || '资料未单列',
+  entryPriceLabel: b.entryPriceLabel,
+  lineType: b.lineType,
+  protocols: b.protocols.join(' / '),
+  promoCode: b.promoCode || '暂无',
+  features: b.features.join('；'),
+  plansSummary: b.plans.map((p) => `${p.name}（${p.cycleLabel} ¥${p.price} / ${p.traffic}）`).join('；'),
+  deviceLimit: b.plans[0]?.deviceLimit || '以官网为准',
+}));
+---
+
+<BaseLayout
+  title="品牌参数对比工具 — 自选 2–4 家机场横向对照 | 魔法梯子"
+  description="从 30 家收录机场中自由勾选 2 至 4 家，横向对比入门价格、付费周期、流量配额、线路类型、设备限制与优惠码。"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a> / <a href="/gongju/">实用工具</a> / <span>品牌参数对比</span>
+      </nav>
+      <h1>多品牌参数横向对比工具</h1>
+      <p class="page-lead">自由勾选 2 至 4 家机场进行同屏对照。所有字段均来自本站品牌档案原始资料，不修改固定榜单顺序，不输出虚假评分。</p>
+    </div>
+  </section>
+
+  <section class="section" data-pagefind-body>
+    <div class="container">
+      <div class="card selector-card">
+        <div class="selector-head">
+          <h2>选择要对比的品牌（已选 <span id="selected-count">3</span> / 4 家）</h2>
+          <button type="button" id="reset-compare" class="btn btn-secondary btn-sm">重置为前三名</button>
+        </div>
+        <div class="brand-checks" id="brand-checks">
+          {BRANDS.map((b, i) => (
+            <label class="check-pill">
+              <input type="checkbox" value={b.slug} checked={i < 3} />
+              <span>#{b.rank} {b.name}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <div class="table-scroll" style="margin-top: 24px;">
+        <table id="compare-table">
+          <thead id="compare-thead"></thead>
+          <tbody id="compare-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline define:vars={{ brandPayload }}>
+  (function () {
+    const checks = Array.from(document.querySelectorAll('#brand-checks input[type="checkbox"]'));
+    const countEl = document.getElementById('selected-count');
+    const thead = document.getElementById('compare-thead');
+    const tbody = document.getElementById('compare-tbody');
+    const resetBtn = document.getElementById('reset-compare');
+
+    function render() {
+      const selectedSlugs = checks.filter((c) => c.checked).map((c) => c.value);
+      countEl.textContent = String(selectedSlugs.length);
+
+      const items = selectedSlugs
+        .map((s) => brandPayload.find((b) => b.slug === s))
+        .filter(Boolean);
+
+      if (items.length < 2) {
+        thead.innerHTML = '<tr><th>提示</th></tr>';
+        tbody.innerHTML = '<tr><td>请至少勾选 2 家品牌进行横向对比（最多 4 家）。</td></tr>';
+        return;
+      }
+
+      thead.innerHTML = '<tr><th>对比维度</th>' + items.map((b) => '<th><a href="/jichang/' + b.slug + '/">#' + b.rank + ' ' + b.name + '</a></th>').join('') + '</tr>';
+
+      const rows = [
+        ['入门价格口径', (b) => b.entryPriceLabel],
+        ['线路架构', (b) => b.lineType],
+        ['协议支持', (b) => b.protocols],
+        ['设备限制', (b) => b.deviceLimit],
+        ['专属优惠码', (b) => b.promoCode === '暂无' ? '暂无' : '<code>' + b.promoCode + '</code>'],
+        ['已知开业时间', (b) => b.founded],
+        ['主要特征', (b) => b.features],
+        ['已知套餐汇总', (b) => b.plansSummary],
+        ['品牌档案入口', (b) => '<a href="/jichang/' + b.slug + '/" style="color:var(--brand-primary);font-weight:600;">查看详情 →</a>'],
+      ];
+
+      tbody.innerHTML = rows
+        .map(([label, getter]) => `<tr><td><strong>${label}</strong></td>${items.map((b) => `<td>${getter(b)}</td>`).join('')}</tr>`)
+        .join('');
+    }
+
+    checks.forEach((chk) => {
+      chk.addEventListener('change', () => {
+        const checked = checks.filter((c) => c.checked);
+        if (checked.length > 4) {
+          chk.checked = false;
+          return;
+        }
+        render();
+      });
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      checks.forEach((c, i) => {
+        c.checked = i < 3;
+      });
+      render();
+    });
+
+    render();
+  })();
+</script>
+
+<style>
+  .page-hero { background: var(--bg-lavender-soft); border-bottom: 1px solid var(--border-subtle); padding: 34px 0 28px; }
+  .breadcrumb { font-size: 0.86rem; color: var(--text-muted); margin-bottom: 10px; }
+  .page-hero h1 { margin: 0 0 8px; }
+  .page-lead { margin: 0; color: var(--text-secondary); max-width: 740px; }
+  .selector-card { padding: 20px; }
+  .selector-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .selector-head h2 { margin: 0; font-size: 1.08rem; }
+  .brand-checks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .check-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: #fff;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .check-pill:has(input:checked) {
+    background: var(--brand-light);
+    border-color: var(--brand-primary);
+    color: var(--brand-primary);
+    font-weight: 700;
+  }
+</style>

@@ -1,0 +1,144 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="流量需求估算器 — 按日常习惯计算每月需要多少 GB | 魔法梯子"
+  description="根据每日网页浏览、标清/1080P/4K 视频观看、文件下载与视频会议时长，输出月度流量估算区间与套餐容量建议。"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a> / <a href="/gongju/">实用工具</a> / <span>流量需求估算器</span>
+      </nav>
+      <h1>每月流量需求估算器</h1>
+      <p class="page-lead">输入您的真实每日使用时长与天数，透明计算低/高消耗区间，避免买小了月底断网或买大了白白浪费。</p>
+    </div>
+  </section>
+
+  <section class="section" data-pagefind-body>
+    <div class="container calc-layout">
+      <div class="card calc-panel">
+        <h2>每日使用习惯设置</h2>
+        <div class="form-grid">
+          <label>
+            <span>网页浏览 / AI 对话 / 社交图文（小时/天，约 80–150MB/时）</span>
+            <input id="t-web" type="number" min="0" max="24" step="0.5" value="2" />
+          </label>
+          <label>
+            <span>标清 / 720P 视频（小时/天，约 0.7–1.0GB/时）</span>
+            <input id="t-sd" type="number" min="0" max="24" step="0.5" value="0" />
+          </label>
+          <label>
+            <span>高清 1080P 视频（小时/天，约 1.5–2.2GB/时）</span>
+            <input id="t-hd" type="number" min="0" max="24" step="0.5" value="1" />
+          </label>
+          <label>
+            <span>超清 4K 视频（小时/天，约 6.0–9.0GB/时）</span>
+            <input id="t-4k" type="number" min="0" max="24" step="0.5" value="0" />
+          </label>
+          <label>
+            <span>海外视频会议（小时/天，约 0.8–1.5GB/时）</span>
+            <input id="t-call" type="number" min="0" max="24" step="0.5" value="0.5" />
+          </label>
+          <label>
+            <span>每月文件下载 / 代码同步额外预留（GB/月）</span>
+            <input id="t-dl" type="number" min="0" max="2000" step="1" value="10" />
+          </label>
+          <label>
+            <span>每月实际使用天数（天/月）</span>
+            <input id="t-days" type="number" min="1" max="31" step="1" value="26" />
+          </label>
+          <label>
+            <span>常用节点倍率（默认 1x）</span>
+            <select id="t-mult">
+              <option value="1">1x（全节点 1 倍倍率，如快狸）</option>
+              <option value="1.5">1.5x（部分混合倍率）</option>
+              <option value="2">2x（高倍率专线）</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="card result-panel" aria-live="polite">
+        <h2>估算结果与容量参考</h2>
+        <div class="result-grid">
+          <div class="res-item">
+            <span class="res-label">月度估算区间（扣费口径）</span>
+            <strong class="res-val" id="t-range">65 – 95 GB</strong>
+          </div>
+          <div class="res-item">
+            <span class="res-label">建议选购套餐档位</span>
+            <strong class="res-val" id="t-tier">100GB – 150GB / 月</strong>
+          </div>
+        </div>
+        <div class="calc-formula" id="t-breakdown"></div>
+        <div class="related-links">
+          <a href="/gongju/feiyong/" class="btn btn-primary btn-sm">去算套餐费用</a>
+          <a href="/wenzhang/traffic-multiplier-explained/" class="btn btn-secondary btn-sm">了解流量倍率原理</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    const ids = ['t-web', 't-sd', 't-hd', 't-4k', 't-call', 't-dl', 't-days', 't-mult'];
+    const els = Object.fromEntries(ids.map((id) => [id, document.getElementById(id)]));
+    const rangeEl = document.getElementById('t-range');
+    const tierEl = document.getElementById('t-tier');
+    const breakEl = document.getElementById('t-breakdown');
+
+    function calc() {
+      const web = Math.max(0, Number(els['t-web'].value) || 0);
+      const sd = Math.max(0, Number(els['t-sd'].value) || 0);
+      const hd = Math.max(0, Number(els['t-hd'].value) || 0);
+      const k4 = Math.max(0, Number(els['t-4k'].value) || 0);
+      const call = Math.max(0, Number(els['t-call'].value) || 0);
+      const dl = Math.max(0, Number(els['t-dl'].value) || 0);
+      const days = Math.min(31, Math.max(1, Number(els['t-days'].value) || 26));
+      const mult = Number(els['t-mult'].value) || 1;
+
+      const dailyMin = web * 0.08 + sd * 0.7 + hd * 1.5 + k4 * 6.0 + call * 0.8;
+      const dailyMax = web * 0.15 + sd * 1.0 + hd * 2.2 + k4 * 9.0 + call * 1.5;
+
+      const minTotal = Math.round((dailyMin * days + dl) * mult);
+      const maxTotal = Math.round((dailyMax * days + dl) * mult);
+
+      rangeEl.textContent = `${minTotal} – ${maxTotal} GB`;
+      if (maxTotal <= 20) tierEl.textContent = '低频备用（100GB 不限时或 50GB 年付）';
+      else if (maxTotal <= 66) tierEl.textContent = '66GB – 100GB / 月';
+      else if (maxTotal <= 150) tierEl.textContent = '110GB – 150GB / 月';
+      else if (maxTotal <= 300) tierEl.textContent = '200GB – 300GB / 月';
+      else tierEl.textContent = '500GB – 1000GB (1TB) / 月';
+
+      breakEl.innerHTML = `
+        <strong>计算说明：</strong>按每月 ${days} 天 × ${mult}x 倍率计算，其中 1080P 视频约占 ${(hd * 1.85 * days * mult).toFixed(1)} GB，4K 视频约占 ${(k4 * 7.5 * days * mult).toFixed(1)} GB，其余网页/会议/下载约占 ${((web * 0.115 + sd * 0.85 + call * 1.15) * days * mult + dl * mult).toFixed(1)} GB。
+      `;
+    }
+
+    Object.values(els).forEach((el) => el?.addEventListener('input', calc));
+    calc();
+  })();
+</script>
+
+<style>
+  .page-hero { background: var(--bg-lavender-soft); border-bottom: 1px solid var(--border-subtle); padding: 34px 0 28px; }
+  .breadcrumb { font-size: 0.86rem; color: var(--text-muted); margin-bottom: 10px; }
+  .page-hero h1 { margin: 0 0 8px; }
+  .page-lead { margin: 0; color: var(--text-secondary); max-width: 720px; }
+  .calc-layout { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; align-items: start; }
+  .calc-panel, .result-panel { padding: 24px; }
+  .calc-panel h2, .result-panel h2 { margin-top: 0; font-size: 1.2rem; }
+  .form-grid { display: grid; gap: 12px; }
+  label { display: flex; flex-direction: column; gap: 5px; font-size: 0.88rem; font-weight: 600; }
+  input, select { min-height: 40px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--brand-border); font-size: 0.94rem; background: #fff; }
+  .result-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 16px; }
+  .res-item { background: var(--bg-lavender-soft); padding: 14px; border-radius: 12px; }
+  .res-label { display: block; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 4px; }
+  .res-val { font-size: 1.24rem; color: var(--brand-primary); }
+  .calc-formula { font-size: 0.88rem; color: var(--text-secondary); background: #f8f7fc; padding: 14px; border-radius: 10px; line-height: 1.65; }
+  .related-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  @media (max-width: 860px) { .calc-layout { grid-template-columns: 1fr; } }
+</style>

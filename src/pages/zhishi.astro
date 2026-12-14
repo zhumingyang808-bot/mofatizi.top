@@ -1,0 +1,105 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const articles = (await getCollection('articles')).filter((a) => a.data.category === 'zhishi');
+---
+
+<BaseLayout
+  title="网络知识与故障排查 — 专线、协议、倍率、订阅报错解析 | 魔法梯子"
+  description="系统解答机场订阅 403/超时、IEPL/IPLC 专线原理、流量倍率、VLESS/Trojan 协议差异及流媒体/AI 风控排查。"
+>
+  <section class="page-hero" data-pagefind-body>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a> / <span>网络知识</span>
+      </nav>
+      <h1>网络知识与故障排查</h1>
+      <p class="page-lead">
+        把晦涩的专线术语、协议代号与订阅报错拆解成能直接照着排查的步骤清单。
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="article-grid">
+        {articles.map((post) => (
+          <a href={`/wenzhang/${post.id}/`} class="card article-card">
+            <div class="card-top">
+              <span class="badge">{post.data.categoryLabel}</span>
+              <span class="reading-time">{post.data.readingTime}</span>
+            </div>
+            <h2>{post.data.title}</h2>
+            <p>{post.data.description}</p>
+            <span class="read-more">阅读解析 →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    background: var(--bg-lavender-soft);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 36px 0 32px;
+  }
+  .breadcrumb {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .page-hero h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.7rem, 3vw, 2.3rem);
+    font-weight: 800;
+  }
+  .page-lead {
+    margin: 0;
+    max-width: 720px;
+    color: var(--text-secondary);
+  }
+  .article-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  .article-card {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .reading-time {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+  .article-card h2 {
+    margin: 0;
+    font-size: 1.14rem;
+    line-height: 1.45;
+  }
+  .article-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+  .read-more {
+    margin-top: auto;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--brand-primary);
+  }
+  @media (max-width: 760px) {
+    .article-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

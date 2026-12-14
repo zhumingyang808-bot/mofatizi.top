@@ -1,0 +1,22 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="页面未找到 (404) — 魔法梯子"
+  description="您访问的页面不存在或已迁移，可返回魔法梯子首页或使用站内搜索。"
+  noindex={true}
+>
+  <section class="section" style="padding-block: 80px; text-align: center;">
+    <div class="container" style="max-width: 560px;">
+      <span class="badge">404</span>
+      <h1 style="margin: 14px 0 12px; font-size: 2rem;">页面未找到</h1>
+      <p style="color: var(--text-secondary); margin-bottom: 26px;">
+        您访问的地址不存在或已被调整，可以通过下方入口继续浏览梯子推荐、套餐对比或使用站内搜索。
+      </p>
+      <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+        <a href="/" class="btn btn-primary">返回首页</a>
+        <a href="/search/" class="btn btn-secondary">站内搜索</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

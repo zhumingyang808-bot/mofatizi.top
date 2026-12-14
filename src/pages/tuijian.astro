@@ -1,0 +1,145 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BrandCard from '@/components/BrandCard.astro';
+import { BRANDS } from '@/data/brands';
+
+const topSix = BRANDS.filter((b) => b.isTopSix);
+const others = BRANDS.filter((b) => !b.isTopSix);
+const topicArticles = (await getCollection('articles')).filter((a) => a.data.category === 'tuijian');
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '魔法梯子 2026 编辑推荐机场榜单',
+  itemListElement: BRANDS.slice(0, 10).map((b, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: b.name,
+    url: `https://mofatizi.top/jichang/${b.slug}/`,
+  })),
+};
+---
+
+<BaseLayout
+  title="梯子推荐榜单（30家实测机场汇总）— 魔法梯子"
+  description="汇总 30 家中文机场服务商的入门价格、线路架构、优惠码与品牌主页，前六席位为快狸、极连云、光年梯、大佬云、光速云、暮光加速。"
+  schemaJson={itemListSchema}
+>
+  <section class="page-hero" data-pagefind-body>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a> / <span>梯子推荐</span>
+      </nav>
+      <h1>2026 梯子推荐与全量机场名录</h1>
+      <p class="page-lead">
+        按站长实测与品牌公开方案整理，共收录 {BRANDS.length} 家可用服务商。前六名由快狸、极连云、光年梯、大佬云、光速云、暮光加速领衔，其余 24 家按固定索引顺序展示，方便横向核对价格与入口。
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">编辑推荐前六名</h2>
+        <a href="/duibi/" class="section-more">进入固定套餐对比 →</a>
+      </div>
+      <div class="brand-grid">
+        {topSix.map((brand) => (
+          <BrandCard brand={brand} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">更多可选机场（#7 – #30）</h2>
+      </div>
+      <div class="brand-grid">
+        {others.map((brand) => (
+          <BrandCard brand={brand} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {topicArticles.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">选购决策专题</h2>
+        </div>
+        <div class="article-grid">
+          {topicArticles.map((post) => (
+            <a href={`/wenzhang/${post.id}/`} class="card article-card">
+              <span class="badge">{post.data.categoryLabel}</span>
+              <h3>{post.data.title}</h3>
+              <p>{post.data.description}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .page-hero {
+    background: var(--bg-lavender-soft);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 36px 0 32px;
+  }
+  .breadcrumb {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .breadcrumb a:hover {
+    color: var(--brand-primary);
+  }
+  .page-hero h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.7rem, 3vw, 2.3rem);
+    font-weight: 800;
+  }
+  .page-lead {
+    margin: 0;
+    max-width: 760px;
+    color: var(--text-secondary);
+  }
+  .brand-grid,
+  .article-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .article-card {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .article-card h3 {
+    margin: 0;
+    font-size: 1.04rem;
+  }
+  .article-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+  @media (max-width: 960px) {
+    .brand-grid,
+    .article-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 640px) {
+    .brand-grid,
+    .article-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

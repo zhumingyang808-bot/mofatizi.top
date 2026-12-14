@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-prod/
+.astro/
+.env
+.env.*
+reports/screenshots/
+reports/screenshots-v31/
+.DS_Store
+Thumbs.db

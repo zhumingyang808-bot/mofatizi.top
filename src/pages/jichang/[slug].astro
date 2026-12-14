@@ -1,0 +1,260 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { BRANDS, type BrandItem } from '@/data/brands';
+
+export function getStaticPaths() {
+  return BRANDS.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: BrandItem;
+}
+
+const { brand } = Astro.props;
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首页', item: 'https://mofatizi.top/' },
+    { '@type': 'ListItem', position: 2, name: '梯子推荐', item: 'https://mofatizi.top/tuijian/' },
+    { '@type': 'ListItem', position: 3, name: brand.name, item: `https://mofatizi.top/jichang/${brand.slug}/` },
+  ],
+};
+---
+
+<BaseLayout
+  title={`${brand.name}官网入口、套餐价格与优惠码 — 魔法梯子`}
+  description={`${brand.name}完整品牌档案：入门价格 ${brand.entryPriceLabel}，线路类型 ${brand.lineType}，优惠码与官方直达入口。`}
+  schemaJson={breadcrumbSchema}
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a> / <a href="/tuijian/">梯子推荐</a> / <span>{brand.name}</span>
+      </nav>
+      <div class="brand-header">
+        <div>
+          <div class="brand-badges">
+            <span class="badge">榜单第 #{brand.rank} 位</span>
+            {brand.isTopSix && <span class="badge">编辑推荐前六</span>}
+            {brand.founded && <span class="badge badge-neutral">开业：{brand.founded}</span>}
+          </div>
+          <h1>{brand.name}{brand.englishName ? ` (${brand.englishName})` : ''}</h1>
+          <p class="brand-lead">{brand.tagline}</p>
+        </div>
+
+        <div class="brand-cta-box card">
+          <div class="cta-row">
+            <span>入门价格</span>
+            <strong>{brand.entryPriceLabel}</strong>
+          </div>
+          <div class="cta-row">
+            <span>优惠码</span>
+            <strong class="promo-copy-wrap">
+              {brand.promoCode ? (
+                <>
+                  <code id="brand-promo-code">{brand.promoCode}</code>
+                  <button type="button" class="copy-promo-btn" data-copy={brand.promoCode}>复制</button>
+                </>
+              ) : (
+                '暂无'
+              )}
+            </strong>
+          </div>
+          <a
+            href={brand.url}
+            target="_blank"
+            rel="sponsored noopener noreferrer"
+            class="btn btn-primary"
+          >
+            前往 {brand.name} 官网入口 ↗
+          </a>
+          {brand.hasReviewSlug && (
+            <a href={`/wenzhang/${brand.hasReviewSlug}/`} class="btn btn-secondary">
+              阅读 {brand.name} 深度评测
+            </a>
+          )}
+          {brand.urlProtocolWarning && (
+            <p class="protocol-note">提示：该入口原始协议为 HTTP，跳转时请留意浏览器地址提示。</p>
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" data-pagefind-body>
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">{brand.name} 套餐明细</h2>
+        <a href="/duibi/" class="section-more">横向对比所有品牌 →</a>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>套餐名称</th>
+              <th>付款周期</th>
+              <th>原价</th>
+              <th>优惠参考价</th>
+              <th>流量规格</th>
+              <th>重置与设备说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            {brand.plans.map((plan) => (
+              <tr>
+                <td>
+                  <strong>{plan.name}</strong>
+                  {plan.note && <div class="plan-note">{plan.note}</div>}
+                </td>
+                <td>{plan.cycleLabel}</td>
+                <td>¥{plan.price}</td>
+                <td>{plan.discountPrice ? `¥${plan.discountPrice}` : '—'}</td>
+                <td>{plan.traffic}</td>
+                <td>{plan.resetRule} · {plan.deviceLimit}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container info-grid">
+      <div class="card info-box">
+        <h3>核心特点</h3>
+        <ul>
+          {brand.features.map((f) => <li>{f}</li>)}
+        </ul>
+      </div>
+      <div class="card info-box">
+        <h3>优惠与使用提示</h3>
+        <p>{brand.promoNote || '当前无额外优惠码要求，可直接通过上方官网入口注册查看最新套餐。'}</p>
+        <p class="small-tip">建议先从小周期套餐入手体验本地网络与晚高峰表现，再决定是否升级大流量或长周期方案。</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  document.querySelectorAll('.copy-promo-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const code = btn.getAttribute('data-copy');
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code);
+        btn.textContent = '已复制';
+        setTimeout(() => (btn.textContent = '复制'), 1800);
+      } catch {
+        btn.textContent = code;
+      }
+    });
+  });
+</script>
+
+<style>
+  .page-hero {
+    background: var(--bg-lavender-soft);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 34px 0 38px;
+  }
+  .breadcrumb {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+  .brand-header {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 28px;
+    align-items: start;
+  }
+  .brand-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .brand-header h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.8rem, 3.2vw, 2.4rem);
+    font-weight: 800;
+  }
+  .brand-lead {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 1.02rem;
+  }
+  .brand-cta-box {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .cta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.92rem;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .promo-copy-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .copy-promo-btn {
+    border: 1px solid var(--brand-border);
+    background: var(--bg-lavender-soft);
+    color: var(--brand-primary);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .protocol-note {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .plan-note {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .info-box {
+    padding: 22px;
+  }
+  .info-box h3 {
+    margin-top: 0;
+    margin-bottom: 12px;
+  }
+  .info-box ul {
+    margin: 0;
+    padding-left: 1.2em;
+  }
+  .small-tip {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-bottom: 0;
+  }
+  @media (max-width: 820px) {
+    .brand-header,
+    .info-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

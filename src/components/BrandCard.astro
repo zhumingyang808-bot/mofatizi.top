@@ -1,0 +1,154 @@
+---
+import type { BrandItem } from '@/data/brands';
+
+interface Props {
+  brand: BrandItem;
+}
+
+const { brand } = Astro.props;
+---
+
+<article class="card brand-card">
+  <div class="brand-card-top">
+    <div class="brand-rank-wrap">
+      <span class:list={['brand-rank', { 'is-top': brand.isTopSix }]}>#{brand.rank}</span>
+      <h3 class="brand-name">
+        <a href={`/jichang/${brand.slug}/`}>{brand.name}</a>
+      </h3>
+      {brand.englishName && <span class="brand-en">{brand.englishName}</span>}
+    </div>
+    {brand.isTopSix && <span class="badge">编辑推荐</span>}
+  </div>
+
+  <p class="brand-tagline">{brand.tagline}</p>
+
+  <div class="brand-meta">
+    <div class="meta-row">
+      <span class="meta-label">入门价格</span>
+      <span class="meta-value">{brand.entryPriceLabel}</span>
+    </div>
+    <div class="meta-row">
+      <span class="meta-label">线路架构</span>
+      <span class="meta-value">{brand.lineType}</span>
+    </div>
+    <div class="meta-row">
+      <span class="meta-label">优惠码</span>
+      <span class="meta-value">
+        {brand.promoCode ? <code class="promo-code">{brand.promoCode}</code> : '暂无'}
+      </span>
+    </div>
+  </div>
+
+  <div class="brand-card-actions">
+    <a href={`/jichang/${brand.slug}/`} class="btn btn-primary btn-sm">查看品牌主页</a>
+    {brand.hasReviewSlug && (
+      <a href={`/wenzhang/${brand.hasReviewSlug}/`} class="btn btn-secondary btn-sm">深度评测</a>
+    )}
+  </div>
+</article>
+
+<style>
+  .brand-card {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .brand-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand-rank-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .brand-rank {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 24px;
+    padding: 0 7px;
+    border-radius: 7px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: #f1eff7;
+    color: var(--text-secondary);
+  }
+
+  .brand-rank.is-top {
+    background: var(--brand-primary);
+    color: #fff;
+  }
+
+  .brand-name {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 800;
+  }
+
+  .brand-name a:hover {
+    color: var(--brand-primary);
+  }
+
+  .brand-en {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  .brand-tagline {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .brand-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 12px 14px;
+    background: var(--bg-lavender-soft);
+    border-radius: 12px;
+    margin-top: auto;
+  }
+
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.86rem;
+  }
+
+  .meta-label {
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .meta-value {
+    font-weight: 600;
+    color: var(--text-primary);
+    text-align: right;
+  }
+
+  .promo-code {
+    background: var(--brand-light);
+    color: var(--brand-primary);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+  }
+
+  .brand-card-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+</style>

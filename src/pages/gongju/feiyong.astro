@@ -1,0 +1,188 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="套餐费用计算器 — 月付、年付与一次性不限时成本对比 | 魔法梯子"
+  description="输入月付、年付或一次性不限时套餐价格、折扣率与流量额度，实时计算月均成本、12/24 个月累计支出及每 100GB 参考单价。"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a> / <a href="/gongju/">实用工具</a> / <span>套餐费用计算器</span>
+      </nav>
+      <h1>机场套餐费用计算器</h1>
+      <p class="page-lead">严格区分月付、年付与一次性买断周期，帮您算出优惠后真实月均花费、长期总支出与每 100GB 参考单价。</p>
+    </div>
+  </section>
+
+  <section class="section" data-pagefind-body>
+    <div class="container calc-layout">
+      <div class="card calc-panel">
+        <h2>输入套餐参数</h2>
+        <div class="form-grid">
+          <label>
+            <span>计费周期类型</span>
+            <select id="fee-cycle">
+              <option value="monthly">月付（按 30 天 / 月计）</option>
+              <option value="yearly">年付（按 12 个月计）</option>
+              <option value="onetime">一次性不限时流量包</option>
+            </select>
+          </label>
+          <label>
+            <span>套餐标价（人民币 ¥）</span>
+            <input id="fee-price" type="number" min="1" step="0.1" value="22" />
+          </label>
+          <label>
+            <span>优惠码折扣（100 表示无折扣，80 表示 8 折）</span>
+            <input id="fee-discount" type="number" min="10" max="100" step="1" value="80" />
+          </label>
+          <label>
+            <span>对应流量额度（GB）</span>
+            <input id="fee-traffic" type="number" min="1" step="1" value="150" />
+          </label>
+          <label>
+            <span>预估实际使用月数（用于一次性包或长期总成本）</span>
+            <input id="fee-months" type="number" min="1" max="60" step="1" value="12" />
+          </label>
+        </div>
+
+        <div class="preset-row">
+          <span class="preset-label">快速填入示例：</span>
+          <button type="button" class="btn btn-secondary btn-sm preset-btn" data-cycle="monthly" data-price="22" data-disc="80" data-traffic="150" data-months="12">快狸小狸 (¥22×0.8/150G)</button>
+          <button type="button" class="btn btn-secondary btn-sm preset-btn" data-cycle="yearly" data-price="89" data-disc="100" data-traffic="50" data-months="12">光年梯年付 (¥89/50G月)</button>
+          <button type="button" class="btn btn-secondary btn-sm preset-btn" data-cycle="onetime" data-price="168" data-disc="100" data-traffic="288" data-months="18">U1S1 不限时 (¥168/288G)</button>
+        </div>
+      </div>
+
+      <div class="card result-panel" aria-live="polite">
+        <h2>计算结果</h2>
+        <div class="result-grid">
+          <div class="res-item">
+            <span class="res-label">折后实际应付</span>
+            <strong class="res-val" id="res-actual">¥17.60</strong>
+          </div>
+          <div class="res-item">
+            <span class="res-label">折合月均花费</span>
+            <strong class="res-val" id="res-monthly">¥17.60 / 月</strong>
+          </div>
+          <div class="res-item">
+            <span class="res-label">每 100GB 参考成本</span>
+            <strong class="res-val" id="res-per100">¥11.73</strong>
+          </div>
+          <div class="res-item">
+            <span class="res-label" id="res-total-label">12 个月累计成本</span>
+            <strong class="res-val" id="res-total">¥211.20</strong>
+          </div>
+        </div>
+        <p class="calc-formula" id="res-note">
+          计算口径：月付折后实付 = 标价 × (折扣/100)；每 100GB 成本 = (实付 ÷ 月度流量) × 100。
+        </p>
+        <div class="related-links">
+          <a href="/duibi/" class="btn btn-primary btn-sm">查看 30 家套餐对比表</a>
+          <a href="/wenzhang/monthly-vs-yearly/" class="btn btn-secondary btn-sm">阅读月付和年付怎么选</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    const cycleEl = document.getElementById('fee-cycle');
+    const priceEl = document.getElementById('fee-price');
+    const discEl = document.getElementById('fee-discount');
+    const trafficEl = document.getElementById('fee-traffic');
+    const monthsEl = document.getElementById('fee-months');
+
+    const resActual = document.getElementById('res-actual');
+    const resMonthly = document.getElementById('res-monthly');
+    const resPer100 = document.getElementById('res-per100');
+    const resTotal = document.getElementById('res-total');
+    const resTotalLabel = document.getElementById('res-total-label');
+    const resNote = document.getElementById('res-note');
+
+    function calc() {
+      const cycle = cycleEl.value;
+      const price = Math.max(0, Number(priceEl.value) || 0);
+      const disc = Math.min(100, Math.max(1, Number(discEl.value) || 100));
+      const traffic = Math.max(1, Number(trafficEl.value) || 1);
+      const months = Math.max(1, Number(monthsEl.value) || 12);
+
+      const actual = price * (disc / 100);
+      let monthly = actual;
+      let total = actual;
+      let per100 = 0;
+
+      if (cycle === 'monthly') {
+        monthly = actual;
+        total = actual * months;
+        per100 = (actual / traffic) * 100;
+        resNote.textContent = `月付口径：单月实付 ¥${actual.toFixed(2)}，${months} 个月累计支出 ¥${total.toFixed(2)}，按每月 ${traffic}GB 计算每 100GB 成本为 ¥${per100.toFixed(2)}。`;
+      } else if (cycle === 'yearly') {
+        monthly = actual / 12;
+        total = actual * (months / 12);
+        per100 = (monthly / traffic) * 100;
+        resNote.textContent = `年付口径：年付实付 ¥${actual.toFixed(2)}，折合每月 ¥${monthly.toFixed(2)}；若按每月刷新 ${traffic}GB 计算，每 100GB 成本约 ¥${per100.toFixed(2)}。`;
+      } else {
+        monthly = actual / months;
+        total = actual;
+        per100 = (actual / traffic) * 100;
+        resNote.textContent = `一次性不限时口径：一次支付 ¥${actual.toFixed(2)} 购得 ${traffic}GB 总流量，若分 ${months} 个月用完则折合月均 ¥${monthly.toFixed(2)}，每 100GB 成本固定为 ¥${per100.toFixed(2)}。`;
+      }
+
+      resActual.textContent = `¥${actual.toFixed(2)}`;
+      resMonthly.textContent = `¥${monthly.toFixed(2)} / 月`;
+      resPer100.textContent = `¥${per100.toFixed(2)}`;
+      resTotalLabel.textContent = `${months} 个月累计成本`;
+      resTotal.textContent = `¥${total.toFixed(2)}`;
+    }
+
+    [cycleEl, priceEl, discEl, trafficEl, monthsEl].forEach((el) => el?.addEventListener('input', calc));
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        cycleEl.value = btn.dataset.cycle;
+        priceEl.value = btn.dataset.price;
+        discEl.value = btn.dataset.disc;
+        trafficEl.value = btn.dataset.traffic;
+        monthsEl.value = btn.dataset.months;
+        calc();
+      });
+    });
+
+    calc();
+  })();
+</script>
+
+<style>
+  .page-hero {
+    background: var(--bg-lavender-soft);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 34px 0 28px;
+  }
+  .breadcrumb { font-size: 0.86rem; color: var(--text-muted); margin-bottom: 10px; }
+  .page-hero h1 { margin: 0 0 8px; }
+  .page-lead { margin: 0; color: var(--text-secondary); max-width: 720px; }
+  .calc-layout { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; align-items: start; }
+  .calc-panel, .result-panel { padding: 24px; }
+  .calc-panel h2, .result-panel h2 { margin-top: 0; font-size: 1.2rem; }
+  .form-grid { display: grid; gap: 14px; }
+  label { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; font-weight: 600; }
+  input, select {
+    min-height: 42px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--brand-border);
+    font-size: 0.96rem;
+    background: #fff;
+  }
+  .preset-row { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .preset-label { font-size: 0.85rem; color: var(--text-muted); }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  .res-item { background: var(--bg-lavender-soft); padding: 14px; border-radius: 12px; }
+  .res-label { display: block; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 4px; }
+  .res-val { font-size: 1.2rem; color: var(--brand-primary); }
+  .calc-formula { font-size: 0.88rem; color: var(--text-secondary); background: #f8f7fc; padding: 12px; border-radius: 10px; }
+  .related-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  @media (max-width: 860px) { .calc-layout { grid-template-columns: 1fr; } }
+</style>
